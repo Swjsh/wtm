@@ -1,9 +1,11 @@
 module.exports = function (api) {
-  api.cache(true);
+  api.cache.using(() => process.env.NODE_ENV);
+  const isTest = process.env.NODE_ENV === 'test';
   return {
     presets: [
       ['babel-preset-expo', { jsxImportSource: 'nativewind' }],
-      'nativewind/babel',
+      // nativewind/babel is not needed in test env and causes transform issues
+      ...(!isTest ? ['nativewind/babel'] : []),
     ],
     plugins: [
       [
@@ -15,7 +17,8 @@ module.exports = function (api) {
           },
         },
       ],
-      'react-native-reanimated/plugin',
+      // reanimated/plugin requires react-native-worklets-core; skip in test env
+      ...(!isTest ? ['react-native-reanimated/plugin'] : []),
     ],
   };
 };
