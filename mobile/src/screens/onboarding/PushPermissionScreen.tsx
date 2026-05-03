@@ -1,22 +1,43 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { Platform, View, Text, StyleSheet } from 'react-native';
+import * as Notifications from 'expo-notifications';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { OnboardingStackParamList } from '@/navigation/types';
+import { supabase } from '@/lib/supabase';
 import { WtmButton } from '@/components/WtmButton';
 import { colors, spacing } from '@/theme/tokens';
 
 type Props = NativeStackScreenProps<OnboardingStackParamList, 'PushPermission'>;
 
 // S1.10: push notification permission.
-// Deny path: email becomes only channel — show warning per user_flows.md.
-// Expo Push wires in once EAS project ID is set.
+// Navigation to main tabs is handled by RootNavigator once consent_consequence_rules_at is set.
 export function PushPermissionScreen({ navigation: _navigation }: Props) {
-  const handleAllow = () => {
-    // TODO: call Expo.getExpoPushTokenAsync + save to user record.
-    // Navigation to main tabs is handled by RootNavigator when profile.consent_consequence_rules_at is set.
+  const [loading, setLoading] = useState(false);
+
+  const handleAllow = async () => {
+    setLoading(true);
+    try {
+      const { status } = await Notifications.requestPermissionsAsync();
+      if (status === 'granted') {
+        const token = await Notifications.getExpoPushTokenAsync();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          // Store push token in user settings column.
+          await supabase
+            .from('user_settings')
+            .upsert({ user_id: user.id, push_token: token.data });
+        }
+      }
+    } catch {
+      // Token registration failure is non-fatal — user can enable later from settings.
+    } finally {
+      setLoading(false);
+      // RootNavigator transitions to Main automatically via consent_consequence_rules_at check.
+    }
   };
 
-  const handleDeny = () => {
-    // RootNavigator will redirect to Main once profile loads (consent is already set).
+  const handleSkip = () => {
+    // RootNavigator redirects when profile.consent_consequence_rules_at is set.
   };
 
   return (
@@ -27,7 +48,9 @@ export function PushPermissionScreen({ navigation: _navigation }: Props) {
           That's it. No daily digests, no marketing. Just the important stuff.
         </Text>
         <Text style={styles.warning} testID="deny-warning">
-          If you skip this, email becomes the only way we can reach you.
+          {Platform.OS === 'ios'
+            ? "Without notifications, you'll only hear from us by email."
+            : "Without notifications, you'll only hear from us by email."}
         </Text>
       </View>
 
@@ -35,12 +58,13 @@ export function PushPermissionScreen({ navigation: _navigation }: Props) {
         <WtmButton
           label="Turn on notifications"
           onPress={handleAllow}
+          loading={loading}
           testID="allow-button"
         />
         <WtmButton
-          label="Skip"
+          label="Skip for now"
           variant="ghost"
-          onPress={handleDeny}
+          onPress={handleSkip}
           testID="skip-button"
         />
       </View>
