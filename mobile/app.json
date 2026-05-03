@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "What's The Move",
+    "slug": "wtm",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "icon": "./assets/icon.placeholder.png",
+    "scheme": "wtm",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.placeholder.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FAF7F2"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "bundleIdentifier": "app.whatsthemove.ios",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.whatsthemove",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.placeholder.png",
+        "backgroundColor": "#FAF7F2"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.placeholder.png"
+    },
+    "plugins": [
+      "expo-dev-client",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "tsconfigPaths": true
+    }
+  }
+}

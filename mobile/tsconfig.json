@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-native",
+    "lib": ["ES2022"],
+    "types": ["jest", "node"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@wtm/shared": ["../shared/src"],
+      "@wtm/shared/*": ["../shared/src/*"]
+    }
+  },
+  "include": ["src/**/*", "App.tsx", "babel.config.js", "tailwind.config.js"]
+}
